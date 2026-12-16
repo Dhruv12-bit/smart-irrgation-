@@ -1,0 +1,17 @@
+{
+  "name": "AgroSmart 4-Crop Irrigation Dashboard",
+  "short_name": "AgroSmart",
+  "description": "Smart Irrigation & Water Optimization PWA for Tomato, Onion, Cotton, and Wheat",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a1a12",
+  "theme_color": "#0a1a12",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231b5e20'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white'>🌱</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

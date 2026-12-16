@@ -1,0 +1,376 @@
+{
+  "crops": [
+    {
+      "id": "tomato",
+      "zone_id": 1,
+      "name": {
+        "en": "Tomato",
+        "mr": "टोमॅटो",
+        "hi": "टमाटर"
+      },
+      "scientific_name": "Solanum lycopersicum",
+      "season": "Kharif / Rabi / Summer (Year-round)",
+      "duration_days": 115,
+      "soil_type": "Well-drained loamy / black cotton soil (pH 6.0 - 7.0)",
+      "root_depth_cm": 70,
+      "irrigation_method": "Drip Irrigation (recommended)",
+      "moisture_thresholds": {
+        "critical_low_pct": 45,
+        "optimal_min_pct": 60,
+        "optimal_max_pct": 80,
+        "overwater_pct": 88
+      },
+      "climate": {
+        "ideal_temp_min_c": 20,
+        "ideal_temp_max_c": 30,
+        "ideal_humidity_min_pct": 50,
+        "ideal_humidity_max_pct": 70
+      },
+      "fao56_kc": {
+        "initial": 0.6,
+        "development": 0.88,
+        "mid_season": 1.15,
+        "late_season": 0.8
+      },
+      "growth_stages": [
+        {
+          "stage": "Initial (Transplanting & Establishment)",
+          "days": "1-25",
+          "kc": 0.6,
+          "water_mm_per_day": "2.5 - 3.5"
+        },
+        {
+          "stage": "Vegetative & Flowering",
+          "days": "26-55",
+          "kc": 0.88,
+          "water_mm_per_day": "4.0 - 5.5"
+        },
+        {
+          "stage": "Fruit Set & Bulking (Critical)",
+          "days": "56-90",
+          "kc": 1.15,
+          "water_mm_per_day": "5.5 - 7.0"
+        },
+        {
+          "stage": "Ripening & Harvest",
+          "days": "91-115",
+          "kc": 0.8,
+          "water_mm_per_day": "3.5 - 4.5"
+        }
+      ],
+      "water_requirement_total_mm": 550,
+      "default_zone_area_m2": 10.0,
+      "pump_flow_lpm": 4.0,
+      "next_crop_rotation": [
+        {
+          "crop": "Onion",
+          "reason": "Breaks Solanaceae pest/blight cycle and uses shallower nutrient layers."
+        },
+        {
+          "crop": "Wheat",
+          "reason": "Cereal root system improves soil structure and suppresses root-knot nematodes."
+        },
+        {
+          "crop": "Marigold / Legumes (Moong)",
+          "reason": "Restores soil nitrogen and naturally reduces nematode population."
+        }
+      ],
+      "problems_and_solutions": [
+        {
+          "problem": "Blossom End Rot (dark sunken patches at fruit bottom)",
+          "cause": "Irregular watering causing poor Calcium uptake",
+          "solution": "Maintain steady 60-80% soil moisture via drip; avoid alternating dry/wet cycles; apply foliar Calcium Nitrate (0.5%)."
+        },
+        {
+          "problem": "Fruit Cracking",
+          "cause": "Sudden heavy irrigation after a prolonged dry spell",
+          "solution": "Enable automated low-volume frequent drip cycles instead of heavy flood watering."
+        },
+        {
+          "problem": "Early / Late Blight (brown spots on leaves)",
+          "cause": "High humidity (>80%) + wet foliage from overhead watering",
+          "solution": "Irrigate only at root zone in early morning; remove infected lower leaves; spray Copper Oxychloride if needed."
+        }
+      ]
+    },
+    {
+      "id": "onion",
+      "zone_id": 2,
+      "name": {
+        "en": "Onion",
+        "mr": "कांदा",
+        "hi": "प्याज"
+      },
+      "scientific_name": "Allium cepa",
+      "season": "Kharif / Late Kharif (Rangda) / Rabi",
+      "duration_days": 120,
+      "soil_type": "Friable sandy loam to medium black soil (pH 6.0 - 7.5)",
+      "root_depth_cm": 35,
+      "irrigation_method": "Micro-Drip / Inline Drip (shallow roots need frequent light watering)",
+      "moisture_thresholds": {
+        "critical_low_pct": 50,
+        "optimal_min_pct": 65,
+        "optimal_max_pct": 80,
+        "overwater_pct": 85
+      },
+      "climate": {
+        "ideal_temp_min_c": 15,
+        "ideal_temp_max_c": 28,
+        "ideal_humidity_min_pct": 55,
+        "ideal_humidity_max_pct": 70
+      },
+      "fao56_kc": {
+        "initial": 0.7,
+        "development": 0.85,
+        "mid_season": 1.05,
+        "late_season": 0.75
+      },
+      "growth_stages": [
+        {
+          "stage": "Transplanting & Root Establishment",
+          "days": "1-20",
+          "kc": 0.7,
+          "water_mm_per_day": "2.5 - 3.5"
+        },
+        {
+          "stage": "Leaf Development",
+          "days": "21-50",
+          "kc": 0.85,
+          "water_mm_per_day": "3.5 - 4.5"
+        },
+        {
+          "stage": "Bulb Initiation & Enlargement (Critical)",
+          "days": "51-95",
+          "kc": 1.05,
+          "water_mm_per_day": "4.5 - 6.0"
+        },
+        {
+          "stage": "Neck Fall & Curing (Stop water 10-15 days pre-harvest)",
+          "days": "96-120",
+          "kc": 0.75,
+          "water_mm_per_day": "0.0 - 2.0"
+        }
+      ],
+      "water_requirement_total_mm": 450,
+      "default_zone_area_m2": 10.0,
+      "pump_flow_lpm": 4.0,
+      "next_crop_rotation": [
+        {
+          "crop": "Cotton",
+          "reason": "Deep taproot utilizes subsoil moisture and nutrients left unused by shallow onion roots."
+        },
+        {
+          "crop": "Tomato",
+          "reason": "Different plant family reduces purple blotch and thrips carryover."
+        },
+        {
+          "crop": "Soybean / Groundnut",
+          "reason": "Fixes atmospheric nitrogen and replenishes soil fertility after bulb harvest."
+        }
+      ],
+      "problems_and_solutions": [
+        {
+          "problem": "Bulb Splitting / Twin Bulbs",
+          "cause": "Moisture stress during bulb formation followed by sudden heavy watering",
+          "solution": "Keep moisture consistently between 65-80% during days 50-95; avoid long dry intervals."
+        },
+        {
+          "problem": "Root Rot & Basal Rot",
+          "cause": "Waterlogging (moisture >85%) and poor soil drainage",
+          "solution": "Use raised beds with drip; trigger over-moisture pump lockout above 82%."
+        },
+        {
+          "problem": "Purple Blotch & Thrips",
+          "cause": "High humidity (>75%) or hot dry spells",
+          "solution": "Avoid evening irrigation; maintain proper spacing; use blue sticky traps for thrips."
+        }
+      ]
+    },
+    {
+      "id": "cotton",
+      "zone_id": 3,
+      "name": {
+        "en": "Cotton",
+        "mr": "कापूस",
+        "hi": "कपास"
+      },
+      "scientific_name": "Gossypium hirsutum",
+      "season": "Kharif (June - December)",
+      "duration_days": 165,
+      "soil_type": "Deep black cotton soil (Regur) with good drainage (pH 6.5 - 8.0)",
+      "root_depth_cm": 120,
+      "irrigation_method": "Drip Irrigation with Mulching (saves 40-50% water)",
+      "moisture_thresholds": {
+        "critical_low_pct": 35,
+        "optimal_min_pct": 50,
+        "optimal_max_pct": 70,
+        "overwater_pct": 80
+      },
+      "climate": {
+        "ideal_temp_min_c": 21,
+        "ideal_temp_max_c": 35,
+        "ideal_humidity_min_pct": 45,
+        "ideal_humidity_max_pct": 65
+      },
+      "fao56_kc": {
+        "initial": 0.35,
+        "development": 0.75,
+        "mid_season": 1.2,
+        "late_season": 0.6
+      },
+      "growth_stages": [
+        {
+          "stage": "Germination & Seedling",
+          "days": "1-30",
+          "kc": 0.35,
+          "water_mm_per_day": "2.0 - 3.0"
+        },
+        {
+          "stage": "Squaring & Canopy Growth",
+          "days": "31-70",
+          "kc": 0.75,
+          "water_mm_per_day": "4.0 - 5.5"
+        },
+        {
+          "stage": "Peak Flowering & Boll Development (Critical)",
+          "days": "71-125",
+          "kc": 1.2,
+          "water_mm_per_day": "6.0 - 7.5"
+        },
+        {
+          "stage": "Boll Opening & Picking",
+          "days": "126-165",
+          "kc": 0.6,
+          "water_mm_per_day": "2.0 - 3.5"
+        }
+      ],
+      "water_requirement_total_mm": 800,
+      "default_zone_area_m2": 10.0,
+      "pump_flow_lpm": 4.0,
+      "next_crop_rotation": [
+        {
+          "crop": "Wheat",
+          "reason": "Classic Cotton-Wheat rotation breaks pink bollworm lifecycle and maximizes land use."
+        },
+        {
+          "crop": "Onion (Rabi)",
+          "reason": "Short-duration cash crop well suited after early cotton picking."
+        },
+        {
+          "crop": "Chickpea (Gram / Harbhara)",
+          "reason": "Requires minimal irrigation and restores soil nitrogen depleted by cotton."
+        }
+      ],
+      "problems_and_solutions": [
+        {
+          "problem": "Square & Boll Shedding",
+          "cause": "Severe water stress (<35% moisture) or waterlogging (>80%) during flowering",
+          "solution": "Maintain 50-70% moisture strictly during days 70-125; never allow standing water."
+        },
+        {
+          "problem": "Leaf Reddening (Lal-ya)",
+          "cause": "Magnesium/Nitrogen deficiency worsened by soil moisture fluctuations",
+          "solution": "Schedule steady drip irrigation + spray 1% Magnesium Sulphate and 2% Urea."
+        },
+        {
+          "problem": "Excessive Vegetative Growth (Rank Growth)",
+          "cause": "Over-irrigation in early seedling stage",
+          "solution": "Keep initial stage Kc at 0.35 and avoid watering unless moisture drops below 50%."
+        }
+      ]
+    },
+    {
+      "id": "wheat",
+      "zone_id": 4,
+      "name": {
+        "en": "Wheat",
+        "mr": "गहू",
+        "hi": "गेहूँ"
+      },
+      "scientific_name": "Triticum aestivum",
+      "season": "Rabi (November - March)",
+      "duration_days": 120,
+      "soil_type": "Well-drained clay loam / medium black soil (pH 6.0 - 7.5)",
+      "root_depth_cm": 90,
+      "irrigation_method": "Sprinkler / Border Strip / Inline Drip",
+      "moisture_thresholds": {
+        "critical_low_pct": 40,
+        "optimal_min_pct": 55,
+        "optimal_max_pct": 75,
+        "overwater_pct": 85
+      },
+      "climate": {
+        "ideal_temp_min_c": 12,
+        "ideal_temp_max_c": 25,
+        "ideal_humidity_min_pct": 40,
+        "ideal_humidity_max_pct": 65
+      },
+      "fao56_kc": {
+        "initial": 0.4,
+        "development": 0.8,
+        "mid_season": 1.15,
+        "late_season": 0.35
+      },
+      "growth_stages": [
+        {
+          "stage": "CRI (Crown Root Initiation - Most Critical, Day 21)",
+          "days": "1-25",
+          "kc": 0.4,
+          "water_mm_per_day": "2.0 - 3.0"
+        },
+        {
+          "stage": "Tillering & Jointing",
+          "days": "26-60",
+          "kc": 0.8,
+          "water_mm_per_day": "3.5 - 4.5"
+        },
+        {
+          "stage": "Flowering & Milk Stage (Critical)",
+          "days": "61-95",
+          "kc": 1.15,
+          "water_mm_per_day": "5.0 - 6.0"
+        },
+        {
+          "stage": "Dough & Maturity (Dry down for harvest)",
+          "days": "96-120",
+          "kc": 0.35,
+          "water_mm_per_day": "1.0 - 2.0"
+        }
+      ],
+      "water_requirement_total_mm": 480,
+      "default_zone_area_m2": 10.0,
+      "pump_flow_lpm": 4.0,
+      "next_crop_rotation": [
+        {
+          "crop": "Cotton (Kharif)",
+          "reason": "Fits the summer gap well and utilizes residual phosphorus from wheat."
+        },
+        {
+          "crop": "Tomato (Summer/Kharif)",
+          "reason": "High-value vegetable crop that benefits from weed suppression left by wheat."
+        },
+        {
+          "crop": "Green Gram (Moong) / Dhaincha",
+          "reason": "Quick 60-day summer legume restores organic carbon and nitrogen before Kharif."
+        }
+      ],
+      "problems_and_solutions": [
+        {
+          "problem": "Poor Tillering & Low Yield",
+          "cause": "Missed irrigation at Crown Root Initiation (CRI, day 20-25)",
+          "solution": "Ensure soil moisture stays above 55% at Day 21; schedule automatic alert for CRI stage."
+        },
+        {
+          "problem": "Crop Lodging (Stems falling over)",
+          "cause": "Heavy irrigation during windy weather in grain-filling stage",
+          "solution": "Check weather/wind forecast before watering; switch to lighter irrigation pulses."
+        },
+        {
+          "problem": "Yellow / Brown Rust",
+          "cause": "Cool temperatures combined with excessive humidity and over-irrigation",
+          "solution": "Avoid unnecessary late-season watering; maintain moisture below 75%; use resistant varieties."
+        }
+      ]
+    }
+  ]
+}
