@@ -42,6 +42,7 @@
   let climateChart = null;
   let toastInst = null;
   let pollTimer = null;
+  let autoStopTimer = null;
 
   // ---------- Helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -557,8 +558,13 @@
     }
 
     // safety auto-stop simulation
+    if (autoStopTimer) {
+      clearTimeout(autoStopTimer);
+      autoStopTimer = null;
+    }
     if (cmd === "ON") {
-      setTimeout(() => {
+      autoStopTimer = setTimeout(() => {
+        autoStopTimer = null;
         if (state.pumpOn) {
           state.pumpOn = false;
           showToast("Safety timer: pump auto-stopped");
@@ -603,9 +609,12 @@
   }
 
   function runWhatIf() {
-    const soil = parseFloat($("simMoisture").value) || 32;
-    const rainMm = parseFloat($("simRainMm").value) || 0;
-    const rainProb = parseFloat($("simRainProb").value) || 15;
+    const soilRaw = parseFloat($("simMoisture").value);
+    const soil = Number.isFinite(soilRaw) ? soilRaw : 32;
+    const rainMmRaw = parseFloat($("simRainMm").value);
+    const rainMm = Number.isFinite(rainMmRaw) ? rainMmRaw : 0;
+    const rainProbRaw = parseFloat($("simRainProb").value);
+    const rainProb = Number.isFinite(rainProbRaw) ? rainProbRaw : 15;
     const waterAvail = $("simWaterAvail").value;
 
     const rec = decideIrrigation({
