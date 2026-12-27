@@ -2,8 +2,9 @@
 FastAPI Backend for 4-Crop Smart Irrigation System (Tomato, Onion, Cotton, Wheat)
 Run: uvicorn main:app --reload --host 0.0.0.0 --port 8000
 """
+from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -39,6 +40,14 @@ CROPS_BY_ZONE = {c["zone_id"]: c for c in CROPS_LIST}
 
 # Sequential mutex state: only ONE zone pump/valve can run at a time
 ACTIVE_ZONE = {"zone_id": None, "crop_id": None}
+APP_MODE = {"mode": "AUTO"}
+FIELD_CONFIG = {
+    "crop": "tomato",
+    "stage": "mid_season",
+    "soil": "loamy",
+    "waterAvail": "NORMAL",
+    "fieldName": "Demo Plot A",
+}
 
 
 class SensorReadingIn(BaseModel):
@@ -50,12 +59,30 @@ class SensorReadingIn(BaseModel):
     water_flow_liters: float = Field(0.0, ge=0)
     weather_condition: str = "Clear"
     rain_probability_pct: float = Field(0.0, ge=0, le=100)
-    stage: str = "mid_season"
+    stage: Literal["initial", "mid_season", "late_season"] = "mid_season"
 
 
 class PumpCommandIn(BaseModel):
     zone_id: int = Field(..., ge=1, le=4)
     command: str = Field(..., pattern="^(ON|OFF)$")
+
+
+class Ag02PumpIn(BaseModel):
+    command: Literal["ON", "OFF"]
+    dose_ml: Optional[float] = Field(None, ge=0)
+    mode: Optional[Literal["AUTO", "MANUAL"]] = None
+
+
+class Ag02ModeIn(BaseModel):
+    mode: Literal["AUTO", "MANUAL"]
+
+
+class Ag02ConfigIn(BaseModel):
+    crop: Optional[str] = None
+    stage: Optional[str] = None
+    soil: Optional[str] = None
+    waterAvail: Optional[str] = None
+    fieldName: Optional[str] = None
 
 
 @app.get("/api/health")
@@ -184,6 +211,61 @@ def manual_pump_control(cmd: PumpCommandIn):
             ACTIVE_ZONE["zone_id"] = None
             ACTIVE_ZONE["crop_id"] = None
         return {"status": "OFF", "message": f"Zone {crop['zone_id']} ({crop['name']['en']}) pump turned OFF.", "active_zone": ACTIVE_ZONE}
+
+
+# --- AG-02 frontend compatibility endpoints ---
+@app.get("/api/telemetry")
+def get_ag02_telemetry():
+    latest = get_latest_readings()
+    primary_id = FIELD_CONFIG["crop"] if FIELD_CONFIG["crop"] in latest else "tomato"
+    primary = latest.get(primary_id) or {}
+    secondary = latest.get("onion") or primary
+    return {
+        "timestamp": datetime.now().isoformat(),
+        "field_count": len(CROPS_LIST),
+        "field_name": FIELD_CONFIG["fieldName"],
+        "soil_moisture_zone1": primary.get("soil_moisture_pct", 0),
+        "soil_moisture_zone2": secondary.get("soil_moisture_pct", 0),
+        "temperature_c": primary.get("temperature_c", 0),
+        "humidity_pct": primary.get("humidity_pct", 0),
+        "forecast_rain_mm": round(primary.get("rain_probability_pct", 0) * 0.1, 1),
+        "rain_probability_pct": primary.get("rain_probability_pct", 0),
+        "weather_summary": primary.get("weather_condition", "Clear"),
+        "recent_rain_mm": 0.0,
+        "rain_sensor": "WET" if primary.get("rain_probability_pct", 0) >= 65 else "DRY",
+        "pump_status": "ON" if ACTIVE_ZONE["zone_id"] is not None else "OFF",
+        "mode": APP_MODE["mode"],
+        "total_water_ml": int(round(sum(r.get("water_flow_liters", 0) for r in latest.values()) * 10)),
+        "baseline_ml": 520,
+        "fault": False,
+    }
+
+
+@app.post("/api/mode")
+def set_ag02_mode(body: Ag02ModeIn):
+    APP_MODE["mode"] = body.mode
+    return {"mode": APP_MODE["mode"]}
+
+
+@app.post("/api/config")
+def save_ag02_config(cfg: Ag02ConfigIn):
+    for key, val in cfg.model_dump(exclude_none=True).items():
+        FIELD_CONFIG[key] = val
+    return {"config": FIELD_CONFIG}
+
+
+@app.post("/api/pump")
+def ag02_pump_command(body: Ag02PumpIn):
+    if body.mode:
+        APP_MODE["mode"] = body.mode
+    crop = CROPS_BY_ID.get(FIELD_CONFIG["crop"], CROPS_BY_ZONE[1])
+    if body.command == "ON":
+        ACTIVE_ZONE["zone_id"] = crop["zone_id"]
+        ACTIVE_ZONE["crop_id"] = crop["id"]
+    elif ACTIVE_ZONE["zone_id"] == crop["zone_id"]:
+        ACTIVE_ZONE["zone_id"] = None
+        ACTIVE_ZONE["crop_id"] = None
+    return {"status": body.command, "active_zone": ACTIVE_ZONE, "mode": APP_MODE["mode"]}
 
 
 # Serve frontend PWA at root "/"
