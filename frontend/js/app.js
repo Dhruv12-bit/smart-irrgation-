@@ -3,7 +3,10 @@
   "use strict";
 
   // ---------- Config ----------
-  const API_BASE = localStorage.getItem("ag02_api") || "";
+  const DEFAULT_API = location.hostname.endsWith("vercel.app")
+    ? "https://smart-irrgation.vercel.app"
+    : "";
+  const API_BASE = localStorage.getItem("ag02_api") || DEFAULT_API;
   const POLL_MS = 8000;
 
   // FAO-56-ish Kc by crop + stage
