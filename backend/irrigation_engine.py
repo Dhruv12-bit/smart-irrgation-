@@ -88,7 +88,8 @@ def calculate_irrigation_recommendation(
     target_mid = (thresholds["optimal_min_pct"] + thresholds["optimal_max_pct"]) / 2.0
     deficit_ratio = min(1.5, max(0.35, (target_mid - soil_moisture_pct) / 25.0))
     recommended_liters = round((etc_mm * area_m2 * deficit_ratio) / 0.90, 2)
-    pump_duration_sec = int(round((recommended_liters / flow_lpm) * 60))
+    safe_flow = flow_lpm if flow_lpm > 0 else 4.0
+    pump_duration_sec = int(round((recommended_liters / safe_flow) * 60))
     water_saved = round(max(0.0, baseline_flood_liters - recommended_liters), 2)
 
     urgency = "URGENT_IRRIGATE" if soil_moisture_pct <= thresholds["critical_low_pct"] else "IRRIGATE"
