@@ -2,13 +2,17 @@
 SQLite Database helper & 7-day sample history seeder for 4 crops.
 """
 import json
+import os
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Any
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "smart_irrigation.db"
+# Vercel serverless filesystem is read-only outside /tmp
+_USE_TMP_DB = bool(os.environ.get("VERCEL")) or not os.access(BASE_DIR, os.W_OK)
+DB_PATH = (Path("/tmp") if _USE_TMP_DB else BASE_DIR) / "smart_irrigation.db"
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 CROPS_JSON_PATH = BASE_DIR / "crops_data.json"
 
@@ -25,41 +29,40 @@ def load_crops_json() -> List[Dict[str, Any]]:
 
 
 def init_db() -> None:
-    conn = get_connection()
-    with conn:
-        conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
-        crops = load_crops_json()
-        for c in crops:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO crops (
-                    id, zone_id, name_en, name_mr, name_hi, season, duration_days,
-                    optimal_min_pct, optimal_max_pct, critical_low_pct,
-                    kc_initial, kc_mid, kc_late, area_m2
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    c["id"],
-                    c["zone_id"],
-                    c["name"]["en"],
-                    c["name"]["mr"],
-                    c["name"]["hi"],
-                    c["season"],
-                    c["duration_days"],
-                    c["moisture_thresholds"]["optimal_min_pct"],
-                    c["moisture_thresholds"]["optimal_max_pct"],
-                    c["moisture_thresholds"]["critical_low_pct"],
-                    c["fao56_kc"]["initial"],
-                    c["fao56_kc"]["mid_season"],
-                    c["fao56_kc"]["late_season"],
-                    c["default_zone_area_m2"],
-                ),
-            )
+    with closing(get_connection()) as conn:
+        with conn:
+            conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+            crops = load_crops_json()
+            for c in crops:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO crops (
+                        id, zone_id, name_en, name_mr, name_hi, season, duration_days,
+                        optimal_min_pct, optimal_max_pct, critical_low_pct,
+                        kc_initial, kc_mid, kc_late, area_m2
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        c["id"],
+                        c["zone_id"],
+                        c["name"]["en"],
+                        c["name"]["mr"],
+                        c["name"]["hi"],
+                        c["season"],
+                        c["duration_days"],
+                        c["moisture_thresholds"]["optimal_min_pct"],
+                        c["moisture_thresholds"]["optimal_max_pct"],
+                        c["moisture_thresholds"]["critical_low_pct"],
+                        c["fao56_kc"]["initial"],
+                        c["fao56_kc"]["mid_season"],
+                        c["fao56_kc"]["late_season"],
+                        c["default_zone_area_m2"],
+                    ),
+                )
 
-        count = conn.execute("SELECT COUNT(*) FROM sensor_readings").fetchone()[0]
-        if count == 0:
-            _seed_7_day_records(conn, crops)
-    conn.close()
+            count = conn.execute("SELECT COUNT(*) FROM sensor_readings").fetchone()[0]
+            if count == 0:
+                _seed_7_day_records(conn, crops)
 
 
 def _seed_7_day_records(conn: sqlite3.Connection, crops: List[Dict[str, Any]]) -> None:
@@ -130,66 +133,63 @@ def _seed_7_day_records(conn: sqlite3.Connection, crops: List[Dict[str, Any]]) -
 
 
 def insert_reading(payload: Dict[str, Any]) -> int:
-    conn = get_connection()
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    with conn:
-        cur = conn.execute(
-            """
-            INSERT INTO sensor_readings (
-                crop_id, zone_id, soil_moisture_pct, temperature_c,
-                humidity_pct, water_flow_liters, weather_condition,
-                rain_probability_pct, pump_status, recorded_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                payload["crop_id"],
-                payload["zone_id"],
-                payload["soil_moisture_pct"],
-                payload["temperature_c"],
-                payload["humidity_pct"],
-                payload.get("water_flow_liters", 0.0),
-                payload.get("weather_condition", "Clear"),
-                payload.get("rain_probability_pct", 0.0),
-                payload.get("pump_status", "OFF"),
-                now_str,
-            ),
-        )
-        # Keep rolling 7-day window tidy
-        cutoff = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
-        conn.execute("DELETE FROM sensor_readings WHERE recorded_at < ?", (cutoff,))
-        row_id = cur.lastrowid
-    conn.close()
+    with closing(get_connection()) as conn:
+        with conn:
+            cur = conn.execute(
+                """
+                INSERT INTO sensor_readings (
+                    crop_id, zone_id, soil_moisture_pct, temperature_c,
+                    humidity_pct, water_flow_liters, weather_condition,
+                    rain_probability_pct, pump_status, recorded_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    payload["crop_id"],
+                    payload["zone_id"],
+                    payload["soil_moisture_pct"],
+                    payload["temperature_c"],
+                    payload["humidity_pct"],
+                    payload.get("water_flow_liters", 0.0),
+                    payload.get("weather_condition", "Clear"),
+                    payload.get("rain_probability_pct", 0.0),
+                    payload.get("pump_status", "OFF"),
+                    now_str,
+                ),
+            )
+            # Keep rolling 7-day window tidy
+            cutoff = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d %H:%M:%S")
+            conn.execute("DELETE FROM sensor_readings WHERE recorded_at < ?", (cutoff,))
+            row_id = cur.lastrowid
     return row_id
 
 
 def get_latest_readings() -> Dict[str, Dict[str, Any]]:
-    conn = get_connection()
-    rows = conn.execute(
-        """
-        SELECT r.*
-        FROM sensor_readings r
-        INNER JOIN (
-            SELECT crop_id, MAX(id) AS max_id
-            FROM sensor_readings
-            GROUP BY crop_id
-        ) latest ON r.id = latest.max_id
-        ORDER BY r.zone_id ASC
-        """
-    ).fetchall()
-    conn.close()
+    with closing(get_connection()) as conn:
+        rows = conn.execute(
+            """
+            SELECT r.*
+            FROM sensor_readings r
+            INNER JOIN (
+                SELECT crop_id, MAX(id) AS max_id
+                FROM sensor_readings
+                GROUP BY crop_id
+            ) latest ON r.id = latest.max_id
+            ORDER BY r.zone_id ASC
+            """
+        ).fetchall()
     return {row["crop_id"]: dict(row) for row in rows}
 
 
 def get_7_day_history(crop_id: str) -> List[Dict[str, Any]]:
-    conn = get_connection()
-    rows = conn.execute(
-        """
-        SELECT * FROM sensor_readings
-        WHERE crop_id = ?
-        ORDER BY recorded_at ASC
-        LIMIT 50
-        """,
-        (crop_id,),
-    ).fetchall()
-    conn.close()
+    with closing(get_connection()) as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM sensor_readings
+            WHERE crop_id = ?
+            ORDER BY recorded_at ASC
+            LIMIT 50
+            """,
+            (crop_id,),
+        ).fetchall()
     return [dict(r) for r in rows]
