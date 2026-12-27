@@ -272,3 +272,22 @@ def ag02_pump_command(body: Ag02PumpIn):
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
+else:
+    @app.get("/")
+    def root_status():
+        return {
+            "service": "Smart Irrigation 4-Crop API",
+            "status": "ok",
+            "docs": "/docs",
+            "endpoints": [
+                "/api/health",
+                "/api/telemetry",
+                "/api/crops",
+                "/api/history/{crop_id}",
+                "/api/readings",
+                "/api/pump",
+                "/api/pump/control",
+                "/api/mode",
+                "/api/config",
+            ],
+        }
